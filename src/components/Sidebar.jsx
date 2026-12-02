@@ -1,5 +1,11 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'framer-motion';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { NAV_LINKS, PROFILE, SOCIALS } from '../data/content';
 
@@ -12,6 +18,39 @@ const item = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
+
+function Magnetic({ children, strength = 0.35 }) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 200, damping: 15, mass: 0.2 });
+  const springY = useSpring(y, { stiffness: 200, damping: 15, mass: 0.2 });
+
+  const onMove = (event) => {
+    if (reduceMotion || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    x.set((event.clientX - (rect.left + rect.width / 2)) * strength);
+    y.set((event.clientY - (rect.top + rect.height / 2)) * strength);
+  };
+
+  const onLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      style={{ x: springX, y: springY }}
+      className="inline-block"
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 function RotatingRole() {
   const reduceMotion = useReducedMotion();
@@ -39,7 +78,7 @@ function RotatingRole() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -14 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="absolute inset-0 bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent"
+          className="animate-gradient absolute inset-0 bg-gradient-to-r from-cyan-300 via-blue-400 to-violet-400 bg-clip-text text-transparent"
         >
           {PROFILE.roles[index]}
         </motion.span>
@@ -131,7 +170,7 @@ export default function Sidebar({ activeId }) {
                       }`}
                     />
                     <span
-                      className={`text-xs font-bold uppercase tracking-[0.2em] transition-colors duration-300 ${
+                      className={`text-xs font-bold uppercase tracking-[0.2em] transition-all duration-300 group-hover:translate-x-1 ${
                         active
                           ? 'text-slate-100'
                           : 'text-slate-500 group-hover:text-slate-200'
@@ -153,30 +192,34 @@ export default function Sidebar({ activeId }) {
         transition={{ duration: 0.5, delay: 0.45, ease: 'easeOut' }}
         className="mt-12 flex flex-wrap items-center gap-5 lg:mt-0"
       >
-        <a
-          href={PROFILE.resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-shadow duration-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.45)]"
-        >
-          Download Resume
-          <ArrowUpRight
-            size={16}
-            className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          />
-        </a>
+        <Magnetic strength={0.25}>
+          <a
+            href={PROFILE.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-shadow duration-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.45)]"
+          >
+            Download Resume
+            <ArrowUpRight
+              size={16}
+              className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
+          </a>
+        </Magnetic>
         <ul className="flex items-center gap-4">
           {SOCIALS.map(({ label, icon: Icon, url }) => (
             <li key={label}>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="block text-slate-400 transition-all duration-200 hover:-translate-y-0.5 hover:text-cyan-300"
-              >
-                <Icon size={21} />
-              </a>
+              <Magnetic strength={0.45}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="block p-1 text-slate-400 transition-colors duration-200 hover:text-cyan-300"
+                >
+                  <Icon size={21} />
+                </a>
+              </Magnetic>
             </li>
           ))}
         </ul>

@@ -1,4 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { Award, Check, Cpu, Mail } from 'lucide-react';
 import Sidebar from './components/Sidebar';
 import Section from './components/Section';
@@ -60,16 +67,38 @@ function useCursorGlow(ref) {
 
 export default function App() {
   const glowRef = useRef(null);
+  const reduceMotion = useReducedMotion();
   const activeId = useScrollSpy(NAV_LINKS.map((link) => link.id));
   useCursorGlow(glowRef);
 
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 25,
+    mass: 0.3,
+  });
+  const auroraY1 = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const auroraY2 = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const auroraY3 = useTransform(scrollYProgress, [0, 1], [0, 80]);
+
   return (
     <div className="relative min-h-screen bg-[#0B1020] font-sans text-slate-300 antialiased">
+      {/* Scroll progress */}
+      <motion.div
+        style={{ scaleX: progress }}
+        className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left bg-gradient-to-r from-cyan-400 via-blue-500 to-violet-500"
+      />
       {/* Aurora blobs + dot grid + cursor glow + noise (decorative) */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="animate-aurora absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="animate-aurora-slow absolute -right-40 top-1/3 h-[28rem] w-[28rem] rounded-full bg-blue-600/10 blur-3xl" />
-        <div className="animate-aurora absolute -bottom-48 left-1/4 h-[26rem] w-[26rem] rounded-full bg-violet-600/[0.07] blur-3xl" />
+        <motion.div style={{ y: auroraY1 }} className="absolute -left-40 -top-40">
+          <div className="animate-aurora h-[32rem] w-[32rem] rounded-full bg-cyan-500/10 blur-3xl" />
+        </motion.div>
+        <motion.div style={{ y: auroraY2 }} className="absolute -right-40 top-1/3">
+          <div className="animate-aurora-slow h-[28rem] w-[28rem] rounded-full bg-blue-600/10 blur-3xl" />
+        </motion.div>
+        <motion.div style={{ y: auroraY3 }} className="absolute -bottom-48 left-1/4">
+          <div className="animate-aurora h-[26rem] w-[26rem] rounded-full bg-violet-600/[0.07] blur-3xl" />
+        </motion.div>
       </div>
       <div
         ref={glowRef}
@@ -134,16 +163,35 @@ export default function App() {
                 <Cpu size={18} className="text-cyan-400" />
                 Tech Stack
               </h3>
-              <ul className="flex flex-wrap gap-2">
+              <motion.ul
+                initial={reduceMotion ? undefined : 'hidden'}
+                whileInView="show"
+                viewport={{ once: true, margin: '-40px' }}
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.04 } },
+                }}
+                className="flex flex-wrap gap-2"
+              >
                 {SKILLS.map((skill) => (
-                  <li
+                  <motion.li
                     key={skill}
-                    className="rounded-lg bg-slate-800/70 px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:bg-cyan-400/15 hover:text-cyan-200"
+                    variants={{
+                      hidden: { opacity: 0, scale: 0.8, y: 8 },
+                      show: {
+                        opacity: 1,
+                        scale: 1,
+                        y: 0,
+                        transition: { duration: 0.3, ease: 'easeOut' },
+                      },
+                    }}
+                    whileHover={reduceMotion ? undefined : { y: -3, scale: 1.06 }}
+                    className="cursor-default rounded-lg bg-slate-800/70 px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:bg-cyan-400/15 hover:text-cyan-200"
                   >
                     {skill}
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
+              </motion.ul>
 
               <h3 className="mb-4 mt-10 flex items-center gap-2 font-semibold text-slate-100">
                 <Award size={18} className="text-cyan-400" />
@@ -177,9 +225,29 @@ export default function App() {
               <p className="mb-6 text-slate-400">
                 A bucket list I want to achieve once in my life:
               </p>
-              <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              <motion.ul
+                initial={reduceMotion ? undefined : 'hidden'}
+                whileInView="show"
+                viewport={{ once: true, margin: '-40px' }}
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.035 } },
+                }}
+                className="grid gap-x-8 gap-y-3 sm:grid-cols-2"
+              >
                 {BUCKET_LIST.map((goal) => (
-                  <li key={goal.id} className="flex items-start gap-2.5 text-sm">
+                  <motion.li
+                    key={goal.id}
+                    variants={{
+                      hidden: { opacity: 0, x: -14 },
+                      show: {
+                        opacity: 1,
+                        x: 0,
+                        transition: { duration: 0.35, ease: 'easeOut' },
+                      },
+                    }}
+                    className="flex items-start gap-2.5 text-sm"
+                  >
                     <span
                       className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border ${
                         goal.done
@@ -196,9 +264,9 @@ export default function App() {
                     >
                       {goal.item}
                     </span>
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
+              </motion.ul>
             </Section>
 
             <footer className="border-t border-slate-800/80 py-12">
