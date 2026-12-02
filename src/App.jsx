@@ -281,8 +281,7 @@ export default function App() {
                 {PROFILE.email}
               </a>
               <p className="mt-8 text-sm text-slate-500">
-                Built with React, Vite, Tailwind CSS, and Framer Motion. Deployed
-                on Cloudflare Workers.
+                build with ❤️ | Ryan Sapta
               </p>
             </footer>
           </main>
