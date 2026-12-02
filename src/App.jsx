@@ -65,7 +65,12 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#0B1020] font-sans text-slate-300 antialiased">
-      {/* Dot grid + soft cursor glow (desktop only, decorative) */}
+      {/* Aurora blobs + dot grid + cursor glow + noise (decorative) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="animate-aurora absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-cyan-500/10 blur-3xl" />
+        <div className="animate-aurora-slow absolute -right-40 top-1/3 h-[28rem] w-[28rem] rounded-full bg-blue-600/10 blur-3xl" />
+        <div className="animate-aurora absolute -bottom-48 left-1/4 h-[26rem] w-[26rem] rounded-full bg-violet-600/[0.07] blur-3xl" />
+      </div>
       <div
         ref={glowRef}
         aria-hidden="true"
@@ -84,13 +89,21 @@ export default function App() {
           }}
         />
       </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 opacity-[0.035]"
+        style={{
+          backgroundImage:
+            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E\")",
+        }}
+      />
 
       <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-12">
         <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <Sidebar activeId={activeId} />
 
           <main>
-            <Section id="about" title="About">
+            <Section id="about" number="01" title="About">
               <div className="flex flex-col gap-8 sm:flex-row">
                 <div className="group relative h-44 w-44 shrink-0">
                   <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-lg border border-cyan-500/70 transition-transform duration-300 group-hover:translate-x-3 group-hover:translate-y-3" />
@@ -108,7 +121,7 @@ export default function App() {
               </div>
             </Section>
 
-            <Section id="projects" title="Projects">
+            <Section id="projects" number="02" title="Projects">
               <div className="space-y-2">
                 {PROJECTS.map((project, index) => (
                   <ProjectCard key={project.slug} project={project} index={index} />
@@ -116,7 +129,7 @@ export default function App() {
               </div>
             </Section>
 
-            <Section id="skills" title="Skills">
+            <Section id="skills" number="03" title="Skills">
               <h3 className="mb-4 flex items-center gap-2 font-semibold text-slate-100">
                 <Cpu size={18} className="text-cyan-400" />
                 Tech Stack
@@ -160,7 +173,7 @@ export default function App() {
               </ul>
             </Section>
 
-            <Section id="goals" title="Goals">
+            <Section id="goals" number="04" title="Goals">
               <p className="mb-6 text-slate-400">
                 A bucket list I want to achieve once in my life:
               </p>
@@ -189,7 +202,7 @@ export default function App() {
             </Section>
 
             <footer className="border-t border-slate-800/80 py-12">
-              <p className="text-lg font-semibold text-slate-100">
+              <p className="font-display text-2xl font-bold tracking-tight text-slate-100">
                 Let&apos;s build something reliable.
               </p>
               <a

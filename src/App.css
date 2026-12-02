@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -17,4 +21,29 @@ body {
 ::selection {
   background: rgba(34, 211, 238, 0.3);
   color: #ecfeff;
+}
+
+/* Slow-drifting aurora blobs (transform only, cheap to composite) */
+@keyframes aurora-drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(60px, 40px) scale(1.15);
+  }
+}
+
+.animate-aurora {
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+
+.animate-aurora-slow {
+  animation: aurora-drift 26s ease-in-out infinite alternate-reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora,
+  .animate-aurora-slow {
+    animation: none;
+  }
 }

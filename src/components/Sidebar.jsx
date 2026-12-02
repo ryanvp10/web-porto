@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { NAV_LINKS, PROFILE, SOCIALS } from '../data/content';
 
@@ -11,6 +12,41 @@ const item = {
   hidden: { opacity: 0, y: 16 },
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
+
+function RotatingRole() {
+  const reduceMotion = useReducedMotion();
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const timer = setInterval(
+      () => setIndex((current) => (current + 1) % PROFILE.roles.length),
+      2800,
+    );
+    return () => clearInterval(timer);
+  }, [reduceMotion]);
+
+  if (reduceMotion) {
+    return <span className="text-cyan-300">{PROFILE.role}</span>;
+  }
+
+  return (
+    <span className="relative block h-7 overflow-hidden">
+      <AnimatePresence mode="wait">
+        <motion.span
+          key={PROFILE.roles[index]}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -14 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className="absolute inset-0 bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent"
+        >
+          {PROFILE.roles[index]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
 
 export default function Sidebar({ activeId }) {
   const reduceMotion = useReducedMotion();
@@ -34,23 +70,28 @@ export default function Sidebar({ activeId }) {
 
         <motion.h1
           variants={reduceMotion ? undefined : item}
-          className="mt-6 text-4xl font-bold tracking-tight text-slate-100 sm:text-5xl"
+          className="mt-6 font-display text-5xl font-bold tracking-tight text-slate-100 sm:text-6xl"
         >
           {PROFILE.name}
+          <span className="text-cyan-400">.</span>
         </motion.h1>
 
-        <motion.p
+        <motion.div
           variants={reduceMotion ? undefined : item}
-          className="mt-3 text-lg font-medium text-cyan-300"
+          className="mt-3 text-lg font-medium"
         >
-          {PROFILE.role}
-        </motion.p>
+          <RotatingRole />
+        </motion.div>
 
         <motion.p
           variants={reduceMotion ? undefined : item}
           className="mt-4 max-w-sm leading-relaxed text-slate-400"
         >
-          {PROFILE.pitch}
+          I build AI-powered web apps with{' '}
+          <span className="font-medium text-slate-200">React</span>,{' '}
+          <span className="font-medium text-slate-200">Node.js</span>, and{' '}
+          <span className="font-medium text-slate-200">RAG pipelines</span> —
+          after five years keeping high-volume production lines running.
         </motion.p>
 
         <motion.p
@@ -67,7 +108,7 @@ export default function Sidebar({ activeId }) {
           aria-label="Sections"
         >
           <ul className="space-y-4">
-            {NAV_LINKS.map((link) => {
+            {NAV_LINKS.map((link, index) => {
               const active = activeId === link.id;
               return (
                 <li key={link.id}>
@@ -75,6 +116,13 @@ export default function Sidebar({ activeId }) {
                     href={`#${link.id}`}
                     className="group flex items-center gap-4 py-1"
                   >
+                    <span
+                      className={`font-mono text-xs transition-colors duration-300 ${
+                        active ? 'text-cyan-300' : 'text-slate-600 group-hover:text-slate-400'
+                      }`}
+                    >
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
                     <span
                       className={`h-px transition-all duration-300 ${
                         active
@@ -109,7 +157,7 @@ export default function Sidebar({ activeId }) {
           href={PROFILE.resumeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-cyan-200"
+          className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-shadow duration-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.45)]"
         >
           Download Resume
           <ArrowUpRight

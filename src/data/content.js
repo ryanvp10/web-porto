@@ -11,6 +11,7 @@ export const PROFILE = {
   name: 'Ryan Sapta',
   fullName: 'Ryan Sapta Adi Putra DS',
   role: 'Junior Full-Stack Developer',
+  roles: ['Junior Full-Stack Developer', 'AI App Builder', 'Automation Engineer'],
   pitch:
     'I build AI-powered web apps with React, Node.js, and RAG pipelines — after five years keeping high-volume production lines running.',
   location: 'Bekasi, Indonesia',

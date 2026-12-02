@@ -11,7 +11,7 @@ export default function ProjectCard({ project, index }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.5, delay: index * 0.06, ease: 'easeOut' }}
-      className="group relative grid gap-4 rounded-2xl border border-transparent p-4 transition-colors duration-300 hover:border-cyan-400/20 hover:bg-white/[0.04] sm:grid-cols-[9rem_1fr] sm:gap-6 sm:p-5"
+      className="group relative grid gap-4 rounded-2xl border border-transparent p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/30 hover:bg-white/[0.04] hover:shadow-[0_12px_40px_-12px_rgba(34,211,238,0.35)] sm:grid-cols-[9rem_1fr] sm:gap-6 sm:p-5"
     >
       <div className="order-2 sm:order-1">
         {project.imageUrl ? (
@@ -32,7 +32,7 @@ export default function ProjectCard({ project, index }) {
         <p className="font-mono text-xs tracking-wider text-slate-500">
           {project.year}
         </p>
-        <h3 className="mt-1 text-lg font-semibold text-slate-100">
+        <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-100">
           <a
             href={primaryUrl}
             target="_blank"

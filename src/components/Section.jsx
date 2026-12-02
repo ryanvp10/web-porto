@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 
-export default function Section({ id, title, children }) {
+export default function Section({ id, number, title, children }) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -12,9 +12,12 @@ export default function Section({ id, title, children }) {
       viewport={{ once: true, margin: '-80px' }}
       transition={{ duration: 0.55, ease: 'easeOut' }}
     >
-      <h2 className="mb-8 flex items-center gap-3 text-sm font-bold uppercase tracking-[0.2em] text-slate-100">
-        {title}
-        <span className="h-px flex-1 bg-slate-800" />
+      <h2 className="mb-8 flex items-baseline gap-3">
+        <span className="font-mono text-sm text-cyan-400">{number}.</span>
+        <span className="font-display text-2xl font-bold tracking-tight text-slate-100">
+          {title}
+        </span>
+        <span className="h-px flex-1 translate-y-[-4px] bg-gradient-to-r from-slate-700 to-transparent" />
       </h2>
       {children}
     </motion.section>
