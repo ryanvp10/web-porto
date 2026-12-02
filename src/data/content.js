@@ -44,7 +44,7 @@ export const PROJECTS = [
       'Equipment, parts, and inventory records live in the browser (Dexie/IndexedDB) for factory floors with unreliable connectivity, then sync through Cloudflare Workers + D1. Built from five years of machine-maintenance work.',
     tech: ['React', 'TypeScript', 'Vite', 'Dexie', 'Cloudflare Workers', 'D1'],
     imageUrl: null,
-    liveUrl: null,
+    liveUrl: 'https://mtc-monitoring.ryansapta10.workers.dev/',
     repoUrl: 'https://github.com/ryanvp10/mtc-monitoring',
   },
   {
