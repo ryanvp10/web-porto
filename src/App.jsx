@@ -1,192 +1,212 @@
-import React, { useState } from "react";
-import { Cpu, Award } from "lucide-react";
+import { useEffect, useRef, useState } from 'react';
+import { Award, Check, Cpu, Mail } from 'lucide-react';
+import Sidebar from './components/Sidebar';
+import Section from './components/Section';
+import ProjectCard from './components/ProjectCard';
+import {
+  ABOUT,
+  BUCKET_LIST,
+  CERTIFICATIONS,
+  NAV_LINKS,
+  PROFILE,
+  PROJECTS,
+  SKILLS,
+} from './data/content';
 
-// Components
-import Navbar from "./components/layout/navbar";
-import Footer from "./components/layout/footer";
-import Hero from "./components/sections/hero";
-import FeaturedProjects from "./components/sections/featured-projects";
-import GlowCard from "./components/ui/glow-card";
-import ProjectDetail from "./components/layout/projectdetail";
-import TechBadge from "./components/ui/techbadge";
-// Data
-import { ABOUTBRIEF, PROJECTS, SKILLS, CERTIFICATIONS } from "./data/content";
-import CustomCursor from "./components/ui/custom-cursor";
-import FadeInWhenVisible from "./components/ui/fadein";
-import Goals from "./components/sections/goals";
+function useScrollSpy(ids) {
+  const [activeId, setActiveId] = useState(ids[0]);
 
-const App = () => {
-  const [activeTab, setActiveTab] = useState("home");
-  const [selectedProject, setSelectedProject] = useState(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [ids]);
 
-  const handleProjectClick = (project) => {
-    setSelectedProject(project);
-    setActiveTab("project-detail"); // Switch to a specialized view state
-    window.scrollTo(0, 0); // Scroll to top when navigating
-  };
+  return activeId;
+}
 
-  const handleViewAllClick = () => {
-    setActiveTab("projects");
-    window.scrollTo(0, 0); // Scroll to top when navigating
-  };
+function useCursorGlow(ref) {
+  useEffect(() => {
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || reduced || !ref.current) return undefined;
+
+    let frame = null;
+    const onMove = (event) => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        ref.current?.style.setProperty('--mx', `${event.clientX}px`);
+        ref.current?.style.setProperty('--my', `${event.clientY}px`);
+        frame = null;
+      });
+    };
+    window.addEventListener('pointermove', onMove);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+}
+
+export default function App() {
+  const glowRef = useRef(null);
+  const activeId = useScrollSpy(NAV_LINKS.map((link) => link.id));
+  useCursorGlow(glowRef);
 
   return (
-    <div className="min-h-screen bg-black font-sans text-gray-200 selection:bg-primary-500/30 selection:text-primary-200 overflow-x-hidden cursor-default">
-      <CustomCursor />
-      <div className="fixed inset-0 -z-10 h-full w-full bg-black">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px]"></div>
-        <div className="absolute inset-0 bg-linear-to-tr from-black via-black/90 to-transparent"></div>
+    <div className="relative min-h-screen bg-[#0B1020] font-sans text-slate-300 antialiased">
+      {/* Dot grid + soft cursor glow (desktop only, decorative) */}
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 hidden lg:block"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(148,197,255,0.07) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+        }}
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(560px circle at var(--mx, 50%) var(--my, 40%), rgba(34,211,238,0.07), transparent 65%)',
+          }}
+        />
       </div>
 
-      <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <div className="relative z-10 mx-auto max-w-6xl px-6 lg:px-12">
+        <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <Sidebar activeId={activeId} />
 
-      <main className="mx-auto max-w-4xl px-6 pb-20 min-h-[80vh]">
-        {activeTab === "home" && (
-          <div key="home" className="flex flex-col gap-8">
-            <Hero />
-            <div className="border-t border-gray-800/50" />
-            <FeaturedProjects
-              onProjectClick={handleProjectClick}
-              onViewAllClick={handleViewAllClick}
-            />
-          </div>
-        )}
-
-        {activeTab === "projects" && (
-          <div key="projects" className="py-12 animate-fade-in ">
-            <h1 className="text-4xl font-bold text-white mb-8 border-b border-gray-700/50 pb-2">All Projects</h1>
-            <div className="grid gap-6 sm:grid-cols-2 cursor-pointer">
-              {[...PROJECTS].map((project, idx) => (
-                <FadeInWhenVisible key={idx} delay={`${idx * 100}ms`}>
-                  <GlowCard
-                    key={idx}
-                    delay={`${idx * 100}ms`}
-                    onClick={() => handleProjectClick(project)}
-                    className="flex h-full flex-col hover:border-primary-500/30"
-                  >
-                    <div className="mb-auto">
-                      <h3 className="text-lg font-bold text-gray-100 mb-2">
-                        {project.title}
-                      </h3>
-                      <p className="text-gray-400 text-sm">
-                        {project.description}
-                      </p>
-                    </div>
-                    <div className="mt-6 flex gap-3">
-                      {project.tech.map((t) => (
-                        <TechBadge key={t} name={t} />
-                      ))}
-                    </div>
-                  </GlowCard>
-                </FadeInWhenVisible>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {activeTab === "project-detail" && selectedProject && (
-          <FadeInWhenVisible>
-          <ProjectDetail
-            project={selectedProject}
-            onBack={() => setActiveTab("projects")}
-          />
-          </FadeInWhenVisible>
-        )}
-
-        {activeTab === "about" && (
-          <FadeInWhenVisible>
-            <div
-              key="about"
-              className="py-12 max-w-4xl mx-auto animate-fade-in"
-            >
-              <h1 className="text-3xl font-bold text-white mb-10 border-b border-gray-700/50 pb-2">About Me</h1>
-
-              <div className="flex flex-col md:flex-row items-start gap-12">
-                <div className="relative w-52 h-52 group">
-                  <div className="absolute inset-0 rounded-lg border border-[#06b6d4] to-transparent translate-x-1.75 translate-y-1.75
-                                  transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)]
-                                  group-hover:translate-x-2 group-hover:translate-y-2"
-                  ></div>
-                  <div className="relative w-full h-full rounded-lg overflow-hidden shadow-xl transition-all duration-300
-                                  ease-[cubic-bezier(0.645,0.045,0.355,1)]
-                                  group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover:scale-[1]">
-                    <img src="/me.jpg" alt="Ryan Sapta" className="w-full h-full object-cover rounded-lg transition-all duration-300 ease-[cubic-bezier(0.645,0.045,0.355,1)]"/>
-                    <div className="absolute inset-0 bg-[#06b6d4] mix-blend-multiply transition-opacity duration-300 group-hover:opacity-0"/>
-                  </div>
-                </div>
-
-                {/* RIGHT — Text */}
-                <div className="prose prose-invert prose-gray animate-fade-up text-gray-400 flex-1">
-                  {ABOUTBRIEF.map((paragraph, index) => (
-                    <p key={index} className="text-lg text-gray-300 mb-6">
-                      {paragraph}
-                    </p>
-                  ))}
-
-                  {/* Tech stack */}
-                  <div className="my-8 p-3 rounded-lg bg-gray-900/50 border border-gray-800">
-                    <h3 className="text-white text-[20px] font-semibold mb-4 flex items-center gap-2">
-                      <Cpu size={18} /> Tech Stack
-                    </h3>
-
-                    <div className="flex gap-3 flex-wrap">
-                      {SKILLS[0].tech.map((t) => (
-                        <TechBadge key={t} name={t} />
-                      ))}
-                    </div>
-                  </div>
-                  
-                  <div className="my-8 p-3 rounded-lg bg-gray-900/50 border border-gray-800">
-            <h3 className="text-white text-[20px] font-semibold mb-4 flex items-center gap-2">
-              <Award size={18} /> Certifications
-            </h3>
-
-            <div className="flex gap-4 flex-wrap">
-              {CERTIFICATIONS.map((cert) => (
-                <a 
-                  key={cert.name}
-                  href={cert.link}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="group relative flex items-center justify-center p-2 bg-gray-800/50 rounded-lg hover:bg-gray-800 transition-colors border border-transparent hover:border-gray-700"
-                  title={cert.name}
-                >
-                  <img 
-                    src={cert.image} 
-                    alt={cert.name} 
-                    className="w-20 h-20 object-contain transition-transform group-hover:scale-110"
+          <main>
+            <Section id="about" title="About">
+              <div className="flex flex-col gap-8 sm:flex-row">
+                <div className="group relative h-44 w-44 shrink-0">
+                  <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-lg border border-cyan-500/70 transition-transform duration-300 group-hover:translate-x-3 group-hover:translate-y-3" />
+                  <img
+                    src="/me.jpg"
+                    alt={PROFILE.fullName}
+                    className="relative h-full w-full rounded-lg object-cover transition-transform duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1"
                   />
-                </a>
-              ))}
-            </div>
-          </div>
-
+                </div>
+                <div className="space-y-4 leading-relaxed text-slate-400">
+                  {ABOUT.map((paragraph) => (
+                    <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                  ))}
                 </div>
               </div>
-            </div>
-          </FadeInWhenVisible>
-        )}
+            </Section>
 
+            <Section id="projects" title="Projects">
+              <div className="space-y-2">
+                {PROJECTS.map((project, index) => (
+                  <ProjectCard key={project.slug} project={project} index={index} />
+                ))}
+              </div>
+            </Section>
 
-        {activeTab === "goals" && (
-          <FadeInWhenVisible>
-            <div key="goals" className="py-8 animate-fade-in">
-              <h1 className="text-3xl font-bold text-white mb-6 border-b border-gray-700/50 pb-2">
-                Bucket List
-              </h1>
-              <p className="text-lg text-gray-400 mb-8">
-                These are the list I want to achieve once in my life:
+            <Section id="skills" title="Skills">
+              <h3 className="mb-4 flex items-center gap-2 font-semibold text-slate-100">
+                <Cpu size={18} className="text-cyan-400" />
+                Tech Stack
+              </h3>
+              <ul className="flex flex-wrap gap-2">
+                {SKILLS.map((skill) => (
+                  <li
+                    key={skill}
+                    className="rounded-lg bg-slate-800/70 px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:bg-cyan-400/15 hover:text-cyan-200"
+                  >
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+
+              <h3 className="mb-4 mt-10 flex items-center gap-2 font-semibold text-slate-100">
+                <Award size={18} className="text-cyan-400" />
+                Certifications
+              </h3>
+              <ul className="space-y-3">
+                {CERTIFICATIONS.map((cert) => (
+                  <li key={cert.name}>
+                    <a
+                      href={cert.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-800/40 px-4 py-3 transition-colors hover:border-cyan-400/30 hover:bg-slate-800/70"
+                    >
+                      <img
+                        src={cert.image}
+                        alt={cert.name}
+                        loading="lazy"
+                        className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-110"
+                      />
+                      <span className="font-medium text-slate-200 group-hover:text-cyan-200">
+                        {cert.name}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+
+            <Section id="goals" title="Goals">
+              <p className="mb-6 text-slate-400">
+                A bucket list I want to achieve once in my life:
               </p>
-              <Goals />
-            </div>
-          </FadeInWhenVisible>
-        )}
-      </main>
-      <FadeInWhenVisible>
-        <Footer />
-      </FadeInWhenVisible>
+              <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                {BUCKET_LIST.map((goal) => (
+                  <li key={goal.id} className="flex items-start gap-2.5 text-sm">
+                    <span
+                      className={`mt-0.5 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border ${
+                        goal.done
+                          ? 'border-cyan-400 bg-cyan-400/20 text-cyan-300'
+                          : 'border-slate-700 text-transparent'
+                      }`}
+                    >
+                      <Check size={12} strokeWidth={3} />
+                    </span>
+                    <span
+                      className={
+                        goal.done ? 'text-slate-500 line-through' : 'text-slate-300'
+                      }
+                    >
+                      {goal.item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+
+            <footer className="border-t border-slate-800/80 py-12">
+              <p className="text-lg font-semibold text-slate-100">
+                Let&apos;s build something reliable.
+              </p>
+              <a
+                href={`mailto:${PROFILE.email}`}
+                className="mt-3 inline-flex items-center gap-2 text-cyan-300 transition-colors hover:text-cyan-200"
+              >
+                <Mail size={17} />
+                {PROFILE.email}
+              </a>
+              <p className="mt-8 text-sm text-slate-500">
+                Built with React, Vite, Tailwind CSS, and Framer Motion. Deployed
+                on Cloudflare Workers.
+              </p>
+            </footer>
+          </main>
+        </div>
+      </div>
     </div>
   );
-};
-
-export default App;
+}
